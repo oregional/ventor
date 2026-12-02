@@ -25,7 +25,7 @@
         PDF Report Labels | Export Odoo Labels to PDF | PDF Conversion Odoo | Odoo ZPL PDF |
         Create PDF Labels | PDF Label Builder | PDF Barcode Labels
     """,
-    'version': '17.0.2.1.0',
+    'version': '17.0.2.2.0',
     'category': 'Tools',
     "images": ["static/description/images/banner.gif"],
     'author': 'VentorTech',
@@ -33,7 +33,7 @@
     'support': 'support@ventor.tech',
     'license': 'OPL-1',
     'live_test_url': 'https://go.ventor.tech/zldm-demo-zpl-label-designer/',
-    'price': 99.00,
+    'price': 104.30,
     'currency': 'EUR',
     'depends': ['base', 'product', 'stock', 'product_expiry'],
     'data': [
