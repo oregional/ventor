@@ -10,6 +10,9 @@ class User(models.Model):
     """
     _inherit = 'res.users'
 
+    # Some fields below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     printnode_enabled = fields.Boolean(
         string='Enable Direct Printing for user',
         default=False,

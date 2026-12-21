@@ -9,7 +9,7 @@ import time
 from odoo import api, exceptions, fields, models, _
 
 from .constants import Constants
-from ..tools import convert_iso_to_date
+from ..tools import JSON_DECODE_ERRORS, convert_iso_to_date
 
 _logger = logging.getLogger(__name__)
 
@@ -26,12 +26,6 @@ SUPPORTED_SUBSCRIPTION_STATUSES = {
     'canceled',
     'unpaid',
 }
-
-# Copied from request library to provide compatibility with the library
-try:
-    from simplejson import JSONDecodeError
-except ImportError:
-    from json import JSONDecodeError
 
 
 class PrintNodeAccount(models.Model):
@@ -495,7 +489,8 @@ class PrintNodeAccount(models.Model):
         scales_env = self.env['printnode.scales']
         existing_scales = scales_env.with_context(active_test=False).search([
             ('printnode_id', '=', scales['productId']),
-            ('computer_id', '=', odoo_computer.id)
+            ('computer_id', '=', odoo_computer.id),
+            ('name', '=', scales['deviceName']),
         ], limit=1)
 
         vals = {
@@ -838,7 +833,7 @@ class PrintNodeAccount(models.Model):
                 requests.exceptions.Timeout,
                 requests.exceptions.ConnectionError,
                 requests.exceptions.RequestException,
-                JSONDecodeError,
+                *JSON_DECODE_ERRORS,
             ) as err:
                 # Deactivate printers only from current account
                 self._deactivate_printers()
@@ -900,7 +895,7 @@ class PrintNodeAccount(models.Model):
 
             self.status = err
             self.printnode_logger(Constants.REQUESTS_LOG_TYPE, f'RequestException: {err}')
-        except JSONDecodeError as err:
+        except (*JSON_DECODE_ERRORS,) as err:
             self._deactivate_printers()
 
             self.status = err

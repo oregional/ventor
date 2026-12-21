@@ -14,6 +14,9 @@ REPORT_DOMAIN = [
 class Company(models.Model):
     _inherit = 'res.company'
 
+    # Some fields below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     printnode_enabled = fields.Boolean(
         string='Enable Direct Printing for company',
         default=False,

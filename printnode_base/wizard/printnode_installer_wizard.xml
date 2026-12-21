@@ -287,29 +287,6 @@
                                         </ul>
                                     </div>
 
-                                    <field name="disable_advertising" invisible="1"/>
-                                    <div invisible="disable_advertising == True" class="alert alert-info d-flex flex-column rounded mb-1 mt-3" role="alert">
-
-                                        <p class="fw-bold mb-1">
-                                            🎁 <span class="text-danger">€30 Credit for Your Review</span>
-                                        </p>
-                                        <div>
-                                            Leave a review on the <a href="https://apps.odoo.com/apps/modules/17.0/printnode_base#ratings" target="_blank">
-                                                <span class="text-info"><strong class="text-info">Odoo App Store</strong></span>
-                                            </a> and get €30 as credits for your printing subscription.
-                                        </div>
-                                        <div>
-                                            <a href="https://ventortech.atlassian.net/servicedesk/customer/portal/1/article/522453101/" target="_blank">
-                                                <small class="text-info">How to leave your review? Check the FAQ</small>
-                                            </a>
-                                        </div>
-                                        <div class="mt-1">
-                                            Just <a href="https://ventortech.atlassian.net/servicedesk/customer/portal/1/group/-1/" target="_blank"><strong class="text-info">contact us</strong></a> after posting - it's that simple!
-                                        </div>
-                                        <div class="fst-italic mb-0">
-                                            Promo runs until 1 June 2026
-                                        </div>
-                                    </div>
                                 </div>
 
                             </div>

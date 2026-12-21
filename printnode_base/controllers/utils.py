@@ -6,8 +6,8 @@ import json
 
 from odoo import api, SUPERUSER_ID
 from odoo.modules.registry import Registry
-from odoo.http import request
-from werkzeug.exceptions import BadRequest
+from odoo.http import request, db_list
+from werkzeug.exceptions import BadRequest, NotFound
 
 
 def add_env(func):
@@ -19,7 +19,10 @@ def add_env(func):
         db = kwargs.get('db')
         if not db:
             raise BadRequest("Database name is required")
-
+        # Check before Registry(): it loads the registry of any database on the server, including
+        # databases hidden by dbfilter, and fails with a server error for unknown names
+        if db not in db_list():
+            raise NotFound('Database not found')
         registry = Registry(db).check_signaling()
         with registry.cursor() as cr:
             request.env = api.Environment(cr, SUPERUSER_ID, {})

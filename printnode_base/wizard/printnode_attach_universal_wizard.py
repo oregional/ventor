@@ -8,6 +8,9 @@ class PrintnodeAttachUniversalWizard(models.TransientModel):
     _name = 'printnode.attach.universal.wizard'
     _description = 'Print Attachments via Direct Print'
 
+    # Some fields and methods below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     attach_line_ids = fields.One2many(
         comodel_name='printnode.attach.line',
         inverse_name='wizard_id',
@@ -139,6 +142,9 @@ class PrintnodeAttachUniversalWizard(models.TransientModel):
 class PrintnodeAttachLine(models.TransientModel):
     _name = 'printnode.attach.line'
     _description = 'Printnode Attachment Line'
+
+    # Some fields below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
 
     attachment_id = fields.Many2one(
         comodel_name='ir.attachment',

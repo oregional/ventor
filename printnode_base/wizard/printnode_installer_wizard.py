@@ -6,6 +6,8 @@ import requests
 from odoo import api, exceptions, fields, models, _
 from odoo.exceptions import UserError
 
+from ..tools import JSON_DECODE_ERRORS
+
 CONFIGURATION_STEPS = {
     'step_0': 'Introduction',
     'step_1': 'Printing Subscription',
@@ -58,12 +60,6 @@ class PrintnodeInstaller(models.TransientModel):
         default=lambda self: self.env.company.printnode_printer
     )
 
-    disable_advertising = fields.Boolean(
-        string="Disable advertising",
-        compute="_compute_disable_advertising",
-        store=False
-    )
-
     user_printnode_enabled = fields.Boolean(
         string="Enable Direct Printing for user",
         default=lambda self: self.env.user.printnode_enabled
@@ -98,11 +94,6 @@ class PrintnodeInstaller(models.TransientModel):
 
         for record in self:
             record.is_last_step = record.current_step_number == number_of_steps - 1
-
-    def _compute_disable_advertising(self):
-        param_value = self.env['ir.config_parameter'].sudo().get_param('printnode_base.disable_advertising', 'False')
-        for rec in self:
-            rec.disable_advertising = param_value in ('True')
 
     def action_test_printing(self):
         self.ensure_one()
@@ -165,7 +156,7 @@ class PrintnodeInstaller(models.TransientModel):
 
                 record.client_apps_html = "".join(html)
 
-            except requests.RequestException:
+            except (requests.RequestException, *JSON_DECODE_ERRORS):
                 record.client_apps_html = """
                     <p class='text-danger'>
                         Error loading client apps. Please contact our

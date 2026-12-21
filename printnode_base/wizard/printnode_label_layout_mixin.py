@@ -8,6 +8,9 @@ class ProductLabelLayoutMixin(models.AbstractModel):
     _name = 'printnode.label.layout.mixin'
     _description = 'Direct Print Label Layout Mixin'
 
+    # Some fields below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     printer_id = fields.Many2one(
         comodel_name='printnode.printer',
         compute='_compute_printer_id',

@@ -72,7 +72,6 @@ export class DirectPrintStatusMenu extends Component {
                 if (this.state.isManager) {
                     this.state.limits = data.limits;
                     this.state.releases = data.releases;
-                    this.state.isAdvertisingDisabled = data.advertising_disabled;
                 }
 
                 this.state.loaded = true;

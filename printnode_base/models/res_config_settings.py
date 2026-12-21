@@ -24,21 +24,11 @@ class ResConfigSettings(models.TransientModel):
         readonly=True,
     )
 
-    disable_advertising = fields.Boolean(
-        string="Disable advertising",
-        config_parameter='printnode_base.disable_advertising',
-    )
-
     printnode_account_id = fields.Many2one(
         comodel_name='printnode.account',
         compute='_compute_printnode_account_id',
         readonly=True,
         compute_sudo=True,
-    )
-
-    disable_advertising = fields.Boolean(
-        string="Disable advertising",
-        config_parameter='printnode_base.disable_advertising',
     )
 
     limits = fields.Integer(

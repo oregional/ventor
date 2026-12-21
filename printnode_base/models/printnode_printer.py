@@ -9,9 +9,8 @@ import psycopg2
 import requests
 import time
 
-from datetime import datetime, timedelta
 from functools import partial
-from urllib.parse import quote_plus, urlencode
+from urllib.parse import parse_qsl, quote_plus, urlencode, urlsplit, urlunsplit
 
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.modules.registry import Registry
@@ -415,7 +414,9 @@ class PrintNodePrinter(models.Model):
                     cr.commit()
                 except psycopg2.Error as exc:
                     _logger.exception(exc)
-                    self.invalidate_cache()
+                    # Without a print job its content URL is broken: do not send the job to PrintNode
+                    cr.rollback()
+                    raise UserError(_('Cannot create the print job. Please try again.')) from exc
 
         else:
             printjob_id = self.env['printnode.printjob'].sudo().create_job(
@@ -463,9 +464,13 @@ class PrintNodePrinter(models.Model):
         data.pop('report_name', None)
         data.pop('source_document', None)
 
+        log_data = data
+        if self.env.company.secure_printing:
+            log_data = dict(data, content=self._mask_content_url(data['content']))
+
         self.printnode_logger(
             log_type=Constants.REQUESTS_LOG_TYPE,
-            log_string=f'POST request: {post_url}\n{data if data else None}',
+            log_string=f'POST request: {post_url}\n{log_data if log_data else None}',
         )
 
         # Retry logic for rate limiting
@@ -513,8 +518,9 @@ class PrintNodePrinter(models.Model):
                             'printnode_id': str(job_id)})
                         cr.commit()
                     except psycopg2.Error as exc:
+                        # The job is already sent to PrintNode: only its ID is lost
                         _logger.exception(exc)
-                        self.invalidate_cache()
+                        cr.rollback()
                     else:
                         self.printnode_logger(
                             Constants.REQUESTS_LOG_TYPE,
@@ -588,14 +594,15 @@ class PrintNodePrinter(models.Model):
         url_lifespan = self.env['ir.config_parameter'].sudo() \
             .get_param('printnode_base.printjob_content_url_lifespan')
 
-        expiration_time = datetime.utcnow() + timedelta(minutes=int(url_lifespan))
-        expiration_timestamp = round(expiration_time.timestamp())
+        # Unix time, as checked by DPCJobContentController._validate_request
+        expiration_timestamp = round(time.time() + int(url_lifespan) * 60)
 
         secret_key = self.env['ir.config_parameter'].sudo().get_param('database.secret')
 
         signature = hmac.new(
             secret_key.encode('UTF-8'),
-            f'{printjob_id}{expiration_timestamp}'.encode('UTF-8'),
+            # Keep in sync with DPCJobContentController._validate_request
+            f'{printjob_id}:{expiration_timestamp}'.encode('UTF-8'),
             hashlib.sha256
         ).hexdigest()
 
@@ -614,7 +621,20 @@ class PrintNodePrinter(models.Model):
 
         self.printnode_logger(
             Constants.REQUESTS_LOG_TYPE,
-            f'Content url has been generated: {content_url}',
+            f'Content url has been generated: {self._mask_content_url(content_url)}',
         )
 
         return content_url
+
+    @staticmethod
+    def _mask_content_url(content_url):
+        """
+        Hide the signature of a print job content URL for logs: until it expires, the URL gives
+        anyone access to the document.
+        """
+        parts = urlsplit(content_url)
+        query = [
+            (key, '***' if key == 'signature' else value)
+            for key, value in parse_qsl(parts.query, keep_blank_values=True)
+        ]
+        return urlunsplit(parts._replace(query=urlencode(query, safe='*')))

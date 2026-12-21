@@ -31,7 +31,6 @@ class PrintNodePrinter(models.Model):
 
     name = fields.Char(
         'Device Name',
-        size=64,
         required=True,
     )
 
@@ -61,9 +60,9 @@ class PrintNodePrinter(models.Model):
 
     _sql_constraints = [
         (
-            'printnode_id',
-            'unique(computer_id, printnode_id)',
-            'Scales ID should be unique.'
+            'printnode_id_name_uniq',
+            'unique(computer_id, printnode_id, name)',
+            'Scales ID should be unique per computer and device name.'
         ),
     ]
 
