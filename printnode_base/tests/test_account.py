@@ -175,40 +175,30 @@ class TestPrintNodeAccount(TestPrintNodeCommon):
             self.assertEqual(mock_requests_get.call_count, MAX_RETRIES + 1)
 
     def test_create_or_update_scales(self):
-        """
-        Test for correct creating or updating scales
-        """
-
-        test_scales_1 = {
-            'productId': '1',
-            'deviceName': 'Local Test Scales 1',
+        scale = {
+            'productId': str(self.scales.printnode_id),
+            'deviceName': self.scales.name,
             'deviceNum': 7,
         }
-        self.assertNotEqual(self.scales.name, 'Local Test Scales 1')
-
-        # Update scales
-        self.account._create_or_update_scales(test_scales_1, self.computer)
-
-        self.assertEqual(
-            self.env['printnode.scales'].search([
-                ('printnode_id', '=', int(test_scales_1['productId']))
-            ]),
-            self.scales
-        )
-        self.assertEqual(self.scales.name, 'Local Test Scales 1')
+        self.account._create_or_update_scales(scale, self.computer)
         self.assertEqual(self.scales.device_num, 7)
 
-        # Create new scales
-        test_scales_2 = TEST_SCALES_FROM_PRINTNODE[0]
-        self.account._create_or_update_scales(test_scales_2, self.computer)
+        second_name = 'Shipping Department Receiving Station USB Scale (Outbound Workstation 2)'
+        second_scale = {**scale, 'deviceName': second_name}
+        self.account._create_or_update_scales(second_scale, self.computer)
+        self.account._create_or_update_scales({**second_scale, 'deviceNum': 8}, self.computer)
 
-        self.assertEqual(self.env['printnode.scales'].search_count([]), 3)
-        self.assertEqual(
-            self.env['printnode.scales'].search([
-                ('device_num', '=', int(test_scales_2['deviceNum'])),
-            ]).name,
-            'Local Test Scales 2'
-        )
+        imported_scales = self.env['printnode.scales'].search([
+            ('computer_id', '=', self.computer.id),
+            ('printnode_id', '=', self.scales.printnode_id),
+        ])
+        self.assertEqual(len(imported_scales), 2)
+        self.assertIn(self.scales, imported_scales)
+        self.assertEqual(self.scales.name, scale['deviceName'])
+        self.assertEqual(self.scales.device_num, 7)
+        second_record = imported_scales - self.scales
+        self.assertEqual(second_record.name, second_name)
+        self.assertEqual(second_record.device_num, 8)
 
     def test_unlink_devices(self):
         """

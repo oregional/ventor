@@ -7,14 +7,14 @@ import hashlib
 import hmac
 import json
 import logging
+import time
 
 from copy import deepcopy
-from datetime import datetime
 
 from odoo import _, http
 from odoo.addons.web.controllers.report import ReportController
 from odoo.addons.web.controllers.dataset import DataSet
-from odoo.http import request, db_list, serialize_exception
+from odoo.http import request, serialize_exception
 from odoo.exceptions import UserError
 
 from werkzeug.exceptions import BadRequest, NotFound, SecurityError
@@ -123,6 +123,8 @@ class DataSetProxy(DataSet):
 
 
 class ReportControllerProxy(ReportController):
+    # Some routes below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
 
     def _check_direct_print(self, data, context):
         """
@@ -425,27 +427,32 @@ class DPCJobContentController(http.Controller):
         if not expiration_timestamp or not signature:
             raise BadRequest("The URL has expired or is unsigned")
 
-        # Validate database
+        # The database itself is checked by add_env, before its registry is loaded
         if not db:
             raise BadRequest("Database name is required")
 
-        if db not in db_list():
-            raise NotFound('Database not found')
+        # Validate expiration. The timestamp is a Unix time, so compare it with the current Unix time:
+        # datetime.fromtimestamp() would give local time and fail on out-of-range values
+        try:
+            expires_at = int(expiration_timestamp)
+        except ValueError:
+            raise BadRequest("The URL has an invalid expiration time")
 
-        # Validate expiration
-        if datetime.utcnow() > datetime.fromtimestamp(int(expiration_timestamp)):
+        if time.time() > expires_at:
             raise SecurityError('URL has expired')
 
         # Validate signature
         secret_key = request.env['ir.config_parameter'].sudo().get_param('database.secret')
 
+        # Without a separator, another job ID and expiration time could make the same string
         validated_signature = hmac.new(
             secret_key.encode('UTF-8'),
-            f'{job_id}{expiration_timestamp}'.encode('UTF-8'),
+            f'{job_id}:{expiration_timestamp}'.encode('UTF-8'),
             hashlib.sha256
         ).hexdigest()
 
-        if validated_signature != signature:
+        # Constant-time comparison does not reveal how much of the signature matches
+        if not hmac.compare_digest(validated_signature.encode('UTF-8'), signature.encode('UTF-8')):
             raise SecurityError('Signature is invalid')
 
         return True

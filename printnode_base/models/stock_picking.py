@@ -15,6 +15,9 @@ class StockPicking(models.Model):
     _name = 'stock.picking'
     _inherit = ['stock.picking', 'printnode.mixin', 'printnode.scenario.mixin']
 
+    # Some methods below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     shipping_label_ids = fields.One2many(
         comodel_name='shipping.label',
         inverse_name='picking_id',
@@ -266,7 +269,8 @@ class StockPicking(models.Model):
     def _get_message_to_parse(self, tracking_list):
         """
         Getting all messages related to the current stock picking, where the body
-        contains any of the given tracking references.
+        contains any of the given tracking references. If the carrier generates return labels
+        on delivery, return label messages are added as well.
         """
         base_domain = [
             ('model', '=', 'stock.picking'),
@@ -277,13 +281,20 @@ class StockPicking(models.Model):
         messages = self.env['mail.message']
 
         if tracking_list:
+            tracking_domain = []
+            # Return label messages contain the tracking reference of the return shipment,
+            # not of the delivery, so they are found by the attachment as _is_return_label_message does
+            if self.carrier_id.return_label_on_delivery:
+                return_label_prefix = self.carrier_id.get_return_label_prefix()
+                tracking_domain += ['|', ('attachment_ids.description', 'like', return_label_prefix)]
             # Add to base_domain with the conditions "OR" if there are several tracking references.
             # If there is one, add it to the domain using "AND".
-            tracking_domain = ['|'] * (len(tracking_list) - 1)
+            tracking_domain += ['|'] * (len(tracking_list) - 1)
             for track in tracking_list:
                 tracking_domain.append(('body', 'ilike', track))
             base_domain += tracking_domain
-            return messages.search(base_domain, order='create_date asc')
+            # Messages posted in one transaction share create_date, so only the id keeps their order
+            return messages.search(base_domain, order='id asc')
 
         return messages
 

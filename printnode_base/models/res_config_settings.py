@@ -31,11 +31,6 @@ class ResConfigSettings(models.TransientModel):
         compute_sudo=True,
     )
 
-    disable_advertising = fields.Boolean(
-        string="Disable advertising",
-        config_parameter='printnode_base.disable_advertising',
-    )
-
     limits = fields.Integer(
         string='Plan Page Limits',
         related='printnode_account_id.limits',

@@ -69,7 +69,7 @@ class StockPutInPack(models.TransientModel):
 
     def action_put_in_pack(self):
         res = super().action_put_in_pack()
-        if res:
+        if res and not isinstance(res, dict):
             res.picking_ids.print_scenarios(action='print_package_on_put_in_pack', packages_to_print=res)
 
         return res

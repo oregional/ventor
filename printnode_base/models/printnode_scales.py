@@ -31,7 +31,6 @@ class PrintNodePrinter(models.Model):
 
     name = fields.Char(
         'Device Name',
-        size=64,
         required=True,
     )
 
@@ -60,8 +59,8 @@ class PrintNodePrinter(models.Model):
     )
 
     _unique_scales = models.Constraint(
-        'UNIQUE(computer_id, printnode_id)',
-        'Scales ID should be unique.',
+        'UNIQUE(computer_id, printnode_id, name)',
+        'Scales ID should be unique per computer and device name.',
     )
 
     @api.depends('name', 'device_num', 'computer_id.name')

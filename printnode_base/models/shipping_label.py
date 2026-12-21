@@ -77,8 +77,8 @@ class ShippingLabel(models.Model):
 
         # If there is a label in the context, then the print was called through the print button
         # of one specific label
-        if self._context.get('label'):
-            label = self._context.get('label')
+        label = self.env.context.get('label')
+        if label:
             update_attachment_list(label)
             return attachment_list
 

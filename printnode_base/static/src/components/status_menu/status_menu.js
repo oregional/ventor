@@ -65,13 +65,11 @@ export class DirectPrintStatusMenu extends Component {
                 this.state.dpc_user_enabled = data.dpc_user_enabled;
                 this.state.devices = data.devices;
                 this.state.workstations = data.workstations;
-                this.state.isAdvertisingDisabled = true;
 
                 this.state.isManager = await this.user.hasGroup(MANAGER_GROUP);
                 if (this.state.isManager) {
                     this.state.limits = data.limits;
                     this.state.releases = data.releases;
-                    this.state.isAdvertisingDisabled = data.is_advertising_disabled;
                 }
 
                 this.state.loaded = true;

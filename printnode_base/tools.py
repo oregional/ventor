@@ -1,7 +1,18 @@
 # Copyright 2021 VentorTech OU
 # See LICENSE file for full copyright and licensing details.
 
+import json
+
 from odoo import fields
+
+# requests raises simplejson.JSONDecodeError when simplejson is installed,
+# Odoo re-raises it as json.JSONDecodeError (odoo/_monkeypatches/requests.py)
+try:
+    from simplejson import JSONDecodeError as SimpleJSONDecodeError
+except ImportError:
+    SimpleJSONDecodeError = json.JSONDecodeError
+
+JSON_DECODE_ERRORS = (json.JSONDecodeError, SimpleJSONDecodeError)
 
 
 def convert_iso_to_date(value):

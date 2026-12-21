@@ -14,6 +14,14 @@ Change Log
 
 |
 
+* 2.9.2 (2026-12-21)
+    - [FIX] Fixed an issue that could prevent fresh installations of Direct Print PRO on Odoo 19.
+    - [FIX] Fixed an error that occurred when Package Labels were enabled on the Operation Type.
+    - [FIX] Fixed an issue with printing return labels.
+    - [FIX] Fixed compatibility issues when updating Direct Print PRO and Label Designer PRO.
+    - [FIX] Fixed an issue with importing multiple scales connected to the same computer and sharing the same product ID.
+    - [FIX] Other improvements and fixes to enhance overall performance, stability, and reliability.
+
 * 2.9.1 (2026-10-22)
     - [IMP] Improved API key replacement to preserve existing printers and print settings when updating the key
 

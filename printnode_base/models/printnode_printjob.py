@@ -112,6 +112,4 @@ class PrintNodePrintJob(models.Model):
         days_ago = datetime.now() - timedelta(days=older_than_days)
 
         printjobs = self.search([('create_date', '<', days_ago)])
-
-        printjobs.attachment_id.unlink()
         printjobs.unlink()

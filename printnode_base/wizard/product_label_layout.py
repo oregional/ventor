@@ -10,6 +10,9 @@ class ProductLabelLayout(models.TransientModel):
     _name = 'product.label.layout'
     _inherit = ['product.label.layout', 'printnode.label.layout.mixin']
 
+    # Some fields and methods below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     move_quantity = fields.Selection(
         selection_add=[('custom_per_product', 'Custom Per Product')],
         ondelete={'custom_per_product': 'set default'}
@@ -157,6 +160,9 @@ class ProductLabelLayout(models.TransientModel):
 class ProductLabelLayoutLine(models.TransientModel):
     _name = 'product.label.layout.line'
     _description = 'Choose the sheet layout to print the labels / Line'
+
+    # Some fields below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
 
     product_tmpl_id = fields.Many2one(
         comodel_name='product.template',

@@ -10,6 +10,9 @@ class PrintnodeWorkstation(models.Model):
     _name = 'printnode.workstation'
     _description = 'Direct Print Workstation'
 
+    # Some fields and methods below are part of the Ventor PRO API contract,
+    # see tests/test_ventor_api_contract.py for details
+
     name = fields.Char(
         string='Workstation Name',
         required=True,

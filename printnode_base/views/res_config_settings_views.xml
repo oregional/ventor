@@ -11,24 +11,6 @@
                 <xpath expr="//form" position="inside">
                     <app data-string="Direct Print PRO" string="Direct Print PRO" name="printnode_base" groups="printnode_base.printnode_security_group_manager">
                         <h2>Account</h2>
-                        <!-- Review credit block -->
-                        <!-- <div class="alert alert-info row o_settings_container my-1" role="alert" style="margin-left: 4.5rem; padding-left: 0rem;" invisible="disable_advertising == True">
-                            <p class="mt-1"><strong class="text-danger">🎁 €30 Credit for Your Review!</strong></p>
-                            <div>
-                                Leave a review on the
-                                <a href="https://apps.odoo.com/apps/modules/19.0/printnode_base/#ratings" target="_blank"><strong class="text-info">Odoo App Store</strong></a>
-                                and get €30 as credits for your printing subscription.
-                            </div>
-                            <div>
-                                <a href="https://ventortech.atlassian.net/servicedesk/customer/portal/1/article/522453101" target="_blank">
-                                    <small class="text-info">How to leave your review? Check the FAQ</small>
-                                </a>
-                            </div>
-                            <div class="mt-1">
-                                Just <a href="https://support.ventor.tech/" target="_blank"><strong class="text-info">contact us</strong></a> after posting - it's that simple!
-                            </div>
-                            <p class="mb-0"><em>Promo runs until 1 June 2026</em></p>
-                        </div> -->
 
                         <!-- Subscription status block -->
                         <div class="alert alert-warning row o_settings_container my-1 align-items-center"
@@ -138,7 +120,10 @@
                                                 <span> </span>
                                                     <field name="printed" readonly="1" class="oe_inline"/>
                                                 <span> / </span>
-                                                    <field name="limits" readonly="1" class="oe_inline"/>
+                                                    <field name="limits" readonly="1" class="oe_inline"
+                                                        invisible="not limits and subscription_status in ['active', 'trialing', 'past_due']"/>
+                                                    <span title="Unlimited"
+                                                        invisible="limits or subscription_status not in ['active', 'trialing', 'past_due']">∞</span>
                                                 <span> prints</span>
                                             </div>
                                         </div>
@@ -249,17 +234,6 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="col-12 col-lg-6 o_setting_box" >
-                                <div class="o_setting_left_pane">
-                                    <field name="disable_advertising"/>
-                                </div>
-                                <div class="o_setting_right_pane">
-                                    <label for="disable_advertising" string="Disable advertising"/>
-                                    <div class="text-muted">
-                                        Hide information about promotions and discounts.
-                                    </div>
-                                </div>
-                            </div> -->
                         </div>
 
                         <h2>Our Ecosystem of Products</h2>
